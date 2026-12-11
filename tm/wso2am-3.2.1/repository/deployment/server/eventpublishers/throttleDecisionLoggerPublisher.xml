@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Debug only: logs every throttle decision the TM sends to the gateways. Delete to disable. -->
+<eventPublisher name="throttleDecisionLoggerPublisher" statistics="disable" trace="disable" xmlns="http://wso2.org/carbon/eventpublisher">
+  <from streamName="org.wso2.throttle.globalThrottle.stream" version="1.0.0"/>
+  <mapping customMapping="enable" type="text">
+    <inline>THROTTLE_DECISION throttleKey={{throttleKey}} isThrottled={{isThrottled}} expiry={{expiryTimeStamp}}</inline>
+  </mapping>
+  <to eventAdapterType="logger">
+    <property name="uniqueId">throttleDecisionLogger</property>
+  </to>
+</eventPublisher>

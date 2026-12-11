@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Debug only: logs resourceKey/appId of every throttle request event in the TM wso2carbon.log. Delete to disable. -->
+<eventPublisher name="throttleRequestLoggerPublisher" statistics="disable" trace="disable" xmlns="http://wso2.org/carbon/eventpublisher">
+  <from streamName="org.wso2.throttle.request.stream" version="1.0.0"/>
+  <mapping customMapping="enable" type="text">
+    <inline>THROTTLE_REQ resourceKey={{resourceKey}} appId={{appId}} apiContext={{apiContext}} apiVersion={{apiVersion}} apiKey={{apiKey}} resourceTier={{resourceTier}}</inline>
+  </mapping>
+  <to eventAdapterType="logger">
+    <property name="uniqueId">throttleRequestLogger</property>
+  </to>
+</eventPublisher>
