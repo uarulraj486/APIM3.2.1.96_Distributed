@@ -1,0 +1,28 @@
+        @Plan:name('global_PizzaShack_App7')
+        @Plan:description('ExecutionPlan for global_PizzaShack_App7')
+
+        @Import('org.wso2.throttle.processed.request.stream:1.0.0')
+        define stream RequestStream (messageID string, appKey string, appTier string, subscriptionKey string, apiKey string, apiTier string, subscriptionTier string, resourceKey string, resourceTier string, userId string,  apiContext string, apiVersion string, appTenant string, apiTenant string, appId string, apiName string, propertiesMap string);
+
+        @Export('org.wso2.throttle.globalThrottle.stream:1.0.0')
+        define stream GlobalThrottleStream (throttleKey string, isThrottled bool, expiryTimeStamp long);
+
+        FROM RequestStream
+SELECT userId, ( resourceKey == '/pizzashack/1.0.0/1.0.0/menu:GET' and appId == '7' ) AS isEligible, str:concat(resourceKey, ':', appId) AS throttleKey
+INSERT INTO MenuEligibilityStream;
+
+FROM MenuEligibilityStream[isEligible == true]#throttler:timeBatch(1 min)
+SELECT throttleKey, (count(userId) >= 5L) AS isThrottled, expiryTimeStamp GROUP BY throttleKey
+INSERT ALL EVENTS INTO ResultStream;
+
+FROM RequestStream
+SELECT userId, ( resourceKey == '/pizzashack/1.0.0/1.0.0/*:GET' and appId == '7' ) AS isEligible, str:concat(resourceKey, ':', appId) AS throttleKey
+INSERT INTO DefaultEligibilityStream;
+
+FROM DefaultEligibilityStream[isEligible == true]#throttler:timeBatch(1 min)
+SELECT throttleKey, (count(userId) >= 3L) AS isThrottled, expiryTimeStamp GROUP BY throttleKey
+INSERT ALL EVENTS INTO ResultStream;
+
+        from ResultStream#throttler:emitOnStateChange(throttleKey, isThrottled)
+        select *
+        insert into GlobalThrottleStream;
